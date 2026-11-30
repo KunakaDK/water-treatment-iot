@@ -1,12 +1,20 @@
-import json
 import sqlite3
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 COLUMNS = [
-    "timestamp", "plant_id", "inlet_flow_m3_h", "outlet_flow_m3_h", "tank_level_pct",
-    "inlet_pressure_bar", "outlet_pressure_bar", "ph", "turbidity_ntu", "pump_running", "pump_power_kw"
+    "timestamp",
+    "plant_id",
+    "inlet_flow_m3_h",
+    "outlet_flow_m3_h",
+    "tank_level_pct",
+    "inlet_pressure_bar",
+    "outlet_pressure_bar",
+    "ph",
+    "turbidity_ntu",
+    "pump_running",
+    "pump_power_kw",
 ]
 
 
@@ -39,7 +47,9 @@ class WaterStore:
                     pump_power_kw REAL NOT NULL
                 )
             """)
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_telemetry_timestamp ON telemetry(timestamp)")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_telemetry_timestamp ON telemetry(timestamp)"
+            )
 
     def insert(self, reading: dict[str, Any]) -> int:
         payload = dict(reading)
@@ -52,13 +62,17 @@ class WaterStore:
         values = [payload[c] for c in COLUMNS]
         placeholders = ",".join("?" for _ in COLUMNS)
         with self.connect() as conn:
-            cur = conn.execute(f"INSERT INTO telemetry ({','.join(COLUMNS)}) VALUES ({placeholders})", values)
+            cur = conn.execute(
+                f"INSERT INTO telemetry ({','.join(COLUMNS)}) VALUES ({placeholders})", values
+            )
             return int(cur.lastrowid)
 
     def list(self, limit: int = 200) -> list[dict[str, Any]]:
         limit = max(1, min(int(limit), 5000))
         with self.connect() as conn:
-            rows = conn.execute("SELECT * FROM telemetry ORDER BY timestamp DESC, id DESC LIMIT ?", (limit,)).fetchall()
+            rows = conn.execute(
+                "SELECT * FROM telemetry ORDER BY timestamp DESC, id DESC LIMIT ?", (limit,)
+            ).fetchall()
         result = [dict(row) for row in rows]
         for row in result:
             row["pump_running"] = bool(row["pump_running"])
@@ -77,7 +91,11 @@ class WaterStore:
         result["average_specific_energy_kwh_m3"] = None
         if records:
             readings = self.list(limit=min(records, 5000))
-            ratios = [r["pump_power_kw"] / r["outlet_flow_m3_h"] for r in readings if r["outlet_flow_m3_h"] > 0]
+            ratios = [
+                r["pump_power_kw"] / r["outlet_flow_m3_h"]
+                for r in readings
+                if r["outlet_flow_m3_h"] > 0
+            ]
             result["average_specific_energy_kwh_m3"] = sum(ratios) / len(ratios) if ratios else None
         return result
 

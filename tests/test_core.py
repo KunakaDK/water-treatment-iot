@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
+
 import pytest
-from water_monitoring.energy import specific_energy_kwh_m3
+
 from water_monitoring.alarms import evaluate_alarms
+from water_monitoring.energy import specific_energy_kwh_m3
+from water_monitoring.service import WaterService
 from water_monitoring.simulator import generate_reading, generate_readings
 from water_monitoring.storage import WaterStore
-from water_monitoring.service import WaterService
 
 
 def test_specific_energy():
@@ -48,14 +50,22 @@ def test_store_and_service(tmp_path):
 
 def test_api_end_to_end(tmp_path):
     from fastapi.testclient import TestClient
+
     from water_monitoring.api import create_app
 
     client = TestClient(create_app(str(tmp_path / "api.db")))
     assert client.get("/health").json()["mode"] == "simulation-only"
     payload = {
-        "plant_id": "api-test", "inlet_flow_m3_h": 40, "outlet_flow_m3_h": 39,
-        "tank_level_pct": 62, "inlet_pressure_bar": 2.7, "outlet_pressure_bar": 3.1,
-        "ph": 7.2, "turbidity_ntu": 2.0, "pump_running": True, "pump_power_kw": 5.5,
+        "plant_id": "api-test",
+        "inlet_flow_m3_h": 40,
+        "outlet_flow_m3_h": 39,
+        "tank_level_pct": 62,
+        "inlet_pressure_bar": 2.7,
+        "outlet_pressure_bar": 3.1,
+        "ph": 7.2,
+        "turbidity_ntu": 2.0,
+        "pump_running": True,
+        "pump_power_kw": 5.5,
     }
     response = client.post("/telemetry", json=payload)
     assert response.status_code == 200

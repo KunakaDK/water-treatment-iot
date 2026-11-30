@@ -1,7 +1,9 @@
 """Optional MQTT publisher. Requires paho-mqtt and a reachable broker."""
+
 import json
 import os
 import time
+
 from .simulator import generate_reading
 
 

@@ -1,7 +1,10 @@
 """Optional MQTT-to-SQLite worker. Run only with a broker and paho-mqtt installed."""
+
 import json
 import os
+
 from pydantic import ValidationError
+
 from .schemas import WaterTelemetry
 from .storage import WaterStore
 

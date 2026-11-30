@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
-from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class WaterTelemetry(BaseModel):
     """Validated monitoring payload; values are illustrative, not plant limits."""
+
     model_config = ConfigDict(extra="forbid")
 
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -26,9 +27,9 @@ class TelemetryOut(WaterTelemetry):
 
 class SummaryOut(BaseModel):
     records: int
-    latest_timestamp: Optional[datetime] = None
-    average_inlet_flow_m3_h: Optional[float] = None
-    average_outlet_flow_m3_h: Optional[float] = None
-    average_ph: Optional[float] = None
-    average_turbidity_ntu: Optional[float] = None
-    average_specific_energy_kwh_m3: Optional[float] = None
+    latest_timestamp: datetime | None = None
+    average_inlet_flow_m3_h: float | None = None
+    average_outlet_flow_m3_h: float | None = None
+    average_ph: float | None = None
+    average_turbidity_ntu: float | None = None
+    average_specific_energy_kwh_m3: float | None = None

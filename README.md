@@ -1,10 +1,14 @@
 # Water Treatment Plant – IoT Process Monitoring & Supervision
 
+[![CI](https://github.com/KunakaDK/water-treatment-iot/actions/workflows/ci.yml/badge.svg)](https://github.com/KunakaDK/water-treatment-iot/actions/workflows/ci.yml)
+
 **Portfolio project | Simulation-based | Monitoring-only**
 
 A complete, locally runnable demonstration of an IoT monitoring stack for a *simulated* water-treatment process. It generates synthetic sensor telemetry, validates and stores readings, calculates an indicative specific-energy KPI, evaluates configurable demonstration alarms, exposes a FastAPI, and visualises process trends in Streamlit.
 
 > **Important limitation:** this repository uses synthetic data and illustrative thresholds. It is not connected to a real plant, does not implement control of pumps/valves/chemical dosing, and is not validated for operational or regulatory use. Do not use the example alarm thresholds as engineering setpoints.
+
+![Streamlit dashboard with process trends, KPIs and alarms](docs/dashboard.png)
 
 ## Features
 
@@ -121,11 +125,14 @@ Example POST payload:
 }
 ```
 
-## Tests
+## Tests and checks
 
 ```bash
 pytest -q
+ruff check . && ruff format --check .
 ```
+
+GitHub Actions runs linting and the test suite on every push.
 
 ## Engineering notes
 
@@ -134,4 +141,4 @@ pytest -q
 - The dashboard is read-only. There are no actuator commands or control loops.
 - A real deployment would require process-engineering review, calibrated instruments, cybersecurity review, OT network segmentation, safety analysis and site approval.
 
-A small synthetic SQLite demo database is included in the downloadable archive so the dashboard can show sample trends immediately. To regenerate it, run the seed command above. The database is ignored by Git by default; seed it after cloning.
+The demo database (`data/*.db`) is generated locally and ignored by Git: run the seed command above after cloning. `docs/sample_export.csv` is an example dashboard export, and `docs/project_overview.pdf` gives a short project overview.

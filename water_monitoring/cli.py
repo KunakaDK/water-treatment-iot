@@ -1,9 +1,10 @@
 import argparse
 import json
 import os
+
+from .service import WaterService
 from .simulator import generate_readings
 from .storage import WaterStore
-from .service import WaterService
 
 
 def main():
@@ -22,7 +23,16 @@ def main():
         for reading in generate_readings(args.count):
             result = service.ingest(reading)
             alarm_count += len(result["alarms"])
-        print(json.dumps({"inserted": args.count, "alarms_generated": alarm_count, "database": store.db_path}, indent=2))
+        print(
+            json.dumps(
+                {
+                    "inserted": args.count,
+                    "alarms_generated": alarm_count,
+                    "database": store.db_path,
+                },
+                indent=2,
+            )
+        )
 
 
 if __name__ == "__main__":

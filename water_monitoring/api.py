@@ -1,18 +1,22 @@
 import os
-from datetime import datetime
-from fastapi import FastAPI, HTTPException, Query
-from .schemas import WaterTelemetry, TelemetryOut, SummaryOut
-from .storage import WaterStore
-from .service import WaterService
+
+from fastapi import FastAPI, Query
+
 from .alarms import evaluate_alarms
 from .energy import specific_energy_kwh_m3
+from .schemas import SummaryOut, TelemetryOut, WaterTelemetry
+from .service import WaterService
+from .storage import WaterStore
 
 
 def create_app(db_path: str | None = None) -> FastAPI:
     store = WaterStore(db_path or os.getenv("WATER_DB_PATH", "./data/water_plant.db"))
     service = WaterService(store)
-    app = FastAPI(title="Water Treatment IoT Monitoring API", version="1.0.0",
-                  description="Simulation-based monitoring API. Not for operational plant control.")
+    app = FastAPI(
+        title="Water Treatment IoT Monitoring API",
+        version="1.0.0",
+        description="Simulation-based monitoring API. Not for operational plant control.",
+    )
     app.state.store = store
     app.state.service = service
 
@@ -49,7 +53,11 @@ def create_app(db_path: str | None = None) -> FastAPI:
         latest = readings[0]
         alarms = [a.__dict__ for a in evaluate_alarms(latest)]
         energy = specific_energy_kwh_m3(latest["pump_power_kw"], latest["outlet_flow_m3_h"])
-        return {"timestamp": latest["timestamp"], "alarms": alarms, "specific_energy_kwh_m3": energy}
+        return {
+            "timestamp": latest["timestamp"],
+            "alarms": alarms,
+            "specific_energy_kwh_m3": energy,
+        }
 
     return app
 

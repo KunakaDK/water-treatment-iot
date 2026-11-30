@@ -1,7 +1,7 @@
-from datetime import datetime, timedelta, timezone
 import math
 import random
-from typing import Iterator
+from collections.abc import Iterator
+from datetime import datetime, timedelta, timezone
 
 
 def generate_reading(index: int, *, seed: int = 42, start: datetime | None = None) -> dict:
